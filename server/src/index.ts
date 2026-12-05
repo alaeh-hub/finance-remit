@@ -180,6 +180,13 @@ if (fs.existsSync(CLIENT_DIST)) {
   app.get(/^\/(?!api|uploads).*/, (_req, res) => res.sendFile(path.join(CLIENT_DIST, "index.html")));
 }
 
+// Any failure (bad JSON, upload error, disk error) answers in JSON, which is what the web app reads.
+app.use((err: Error & { status?: number }, _req: Request, res: Response, _next: NextFunction) => {
+  console.error(err);
+  const status = err.status && err.status >= 400 && err.status < 600 ? err.status : 500;
+  res.status(status).json({ error: status === 500 ? "Something went wrong on the server. Try again." : err.message });
+});
+
 // Vercel runs the exported app itself; everywhere else we listen on a port.
 if (!ON_VERCEL) {
   app.listen(PORT, "0.0.0.0", () => {
