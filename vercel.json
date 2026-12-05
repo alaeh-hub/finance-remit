@@ -15,7 +15,7 @@
       "root": "server",
       "framework": "express",
       "buildCommand": "npm run build",
-      "entrypoint": "dist/index.js"
+      "entrypoint": "entry.js"
     }
   },
   "rewrites": [
