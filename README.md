@@ -44,6 +44,14 @@ PUBLIC_URL=https://remits.yourcompany.com npm start
 
 Use HTTPS in production.
 
+## Deploy on Vercel
+
+`vercel.json` deploys the repo as one project with two services: `client` (Vite, served at `/`) and `server` (Express, served at `/api/*` and `/uploads/*`). The browser calls the server through those public paths, so no service calls another and no bindings are needed.
+
+**Storage is not production-ready on Vercel yet.** The server keeps remits in `data/db.json` and photos in `uploads/`. On Vercel the project folder is read-only, so the server falls back to the temp folder, which is wiped on cold starts and is not shared between instances. Photos and remits will disappear, and a phone upload can land on a different instance than the one the office is viewing. For real use, move remits and tokens to a database and photos to object storage (for example Vercel Blob). Locally and on any normal server nothing changes.
+
+Vercel's default request limit is 4.5 MB. The phone page shrinks photos to about 1600 px before sending, which stays well under that.
+
 ## How it works
 
 1. Open a remit and click **Capture with phone**. The server makes a random token (valid 15 minutes) and returns a QR code.

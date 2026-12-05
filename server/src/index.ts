@@ -9,8 +9,13 @@ import os from "os";
 const PORT = Number(process.env.PORT) || 4000;
 const TOKEN_MINUTES = 15;
 const ROOT = path.join(__dirname, "..");
-const DATA_FILE = path.join(ROOT, "data", "db.json");
-const UPLOAD_DIR = path.join(ROOT, "uploads");
+// On Vercel the project folder is read-only and only the temp folder is writable (and not shared
+// between instances), so data and photos go there until real storage is connected.
+// Set DATA_DIR to put them somewhere else.
+const ON_VERCEL = Boolean(process.env.VERCEL);
+const DATA_ROOT = process.env.DATA_DIR || (ON_VERCEL ? path.join(os.tmpdir(), "remit") : ROOT);
+const DATA_FILE = path.join(DATA_ROOT, "data", "db.json");
+const UPLOAD_DIR = path.join(DATA_ROOT, "uploads");
 const CLIENT_DIST = path.join(ROOT, "..", "client", "dist");
 
 fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
@@ -175,8 +180,13 @@ if (fs.existsSync(CLIENT_DIST)) {
   app.get(/^\/(?!api|uploads).*/, (_req, res) => res.sendFile(path.join(CLIENT_DIST, "index.html")));
 }
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`API running on http://localhost:${PORT}`);
-  const ip = lanIp();
-  if (ip) console.log(`On your phone (same Wi-Fi), open the web app at http://${ip}:5173 (dev) or http://${ip}:${PORT} (production)`);
-});
+// Vercel runs the exported app itself; everywhere else we listen on a port.
+if (!ON_VERCEL) {
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`API running on http://localhost:${PORT}`);
+    const ip = lanIp();
+    if (ip) console.log(`On your phone (same Wi-Fi), open the web app at http://${ip}:5173 (dev) or http://${ip}:${PORT} (production)`);
+  });
+}
+
+export default app;
